@@ -6,8 +6,8 @@ corpus that no model can have seen. Correctness is decided by string matching an
 judges that were checked against another model's labels, not human ones. On HotpotQA and NQ, lucky passes are
 rare: at most 1.3\% in each of 18 settings ($n = 150$ questions each; exact upper bounds 2.4--4.7\%), mainly because
 retrieval almost never missed every gold passage, and 8 of the 9 lucky passes there had the answer in a retrieved
-passage anyway. Models did often answer correctly with only part of the evidence (17.9--44.6\% of HotpotQA
-questions missing one of two gold paragraphs). On the course calendar, 12.7--15.4\% of answers were lucky passes
+passage anyway. Models did often answer correctly with only part of the evidence: 17.9--44.6\% correct per
+setting on HotpotQA questions missing one of their two gold paragraphs. On the course calendar, 12.7--15.4\% of answers were lucky passes
 with hybrid retrieval at $k = 5$ (up to 24.8\% with BM25), but most cannot be told apart from artifacts of the test
 set: questions that name no course, and answers such as ``In Class'' that appear in many courses' entries. Lucky
 passes whose retrieved context did not contain the answer were 2.7--6.0\% per setting. The invented-corpus control
