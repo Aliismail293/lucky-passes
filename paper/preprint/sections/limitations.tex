@@ -1,0 +1,30 @@
+\paragraph{No human labels.}
+The LLM judges were selected against reference labels written by a stronger model (Claude Opus, Anthropic), not by
+humans, and no human audit of judge accuracy was carried out for this version. The selection agreement (90.3\% on
+144 items) is optimistic, since judges were chosen and scored on the same items, and those items come from
+HotpotQA and the invented corpus only, so the judges were never checked on NQ or calendar answers. The error
+categories in \S\ref{sec:results} are likewise an AI model's reading. A human-labelled audit is the most important
+missing piece; until then, every accuracy and lucky-pass rate rests on the LLM judges.
+
+\paragraph{Judges differ by model family.}
+The two judge set-ups err in opposite directions (about 16\% false accepts for qwen2.5:7b's answers, about 17\%
+false rejects for the llama models'), and the llama models' judge was chosen using qwen2.5:7b's answers. We
+therefore make no comparisons across model families.
+
+\paragraph{Few chances on public data, and an uninformative control.}
+Easy retrieval on HotpotQA and NQ, and no misses at all on the invented corpus with dense or hybrid retrieval,
+limit what the study can say about H1, H3 and H4. A harder pool or forced misses would be needed.
+
+\paragraph{Generated questions.}
+The calendar and invented questions were written by qwen2.5:7b, one of the models under test, which may favour it
+(18.0\% closed-book on the calendar against 1.3--3.4\% for the llama models); the verifier passed questions that
+name no course. The pre-registered pilot gate (closed-book accuracy on the invented corpus of at most 5\%) failed at
+10.4\% [2.1, 18.8] ($n = 48$), partly from judge errors and partly from plausible default guesses, and the author
+chose to proceed.
+
+\paragraph{Scope and analysis choices.}
+Three open-weight generators of 3B--8B parameters, English only, $n = 150$ questions per dataset (48 for the invented
+corpus), one prompt that permits memory, and one machine. Larger models probably memorise more. Several analyses were
+chosen after seeing the data (\S\ref{sec:method}); they do not change the pre-registered numbers but are exploratory.
+One llama3.1:8b call on a calendar question timed out twice and is excluded ($n = 149$ in three cells); counting it
+either way changes the affected rate by under one point.

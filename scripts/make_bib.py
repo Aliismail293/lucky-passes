@@ -34,13 +34,19 @@ def bib_author(name: str) -> str:
     return f"{parts[-1]}, {' '.join(parts[:-1])}" if len(parts) > 1 else name
 
 
+ACCENTS = {"ğ": r"{\u{g}}"}
+"""Characters the Times (T1) font can't show; the rest of the accented Latin letters render as is."""
+
+
 def escape(text: str) -> str:
+    for char, latex in ACCENTS.items():
+        text = text.replace(char, latex)
     return text.replace("&", r"\&").replace("%", r"\%").replace("®", "").replace("#", r"\#")
 
 
 def entry(key: str, page: dict) -> str:
     year = re.match(r"\d{4}", page["date"]).group(0)
-    authors = " and ".join(bib_author(a) for a in page["authors"])
+    authors = " and ".join(escape(bib_author(a)) for a in page["authors"])
     fields = {"title": "{" + escape(page["title"]) + "}", "author": authors, "year": year}
     url = page["url"]
     if "arxiv.org/abs/" in url:

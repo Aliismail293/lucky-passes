@@ -1,0 +1,28 @@
+\paragraph{Answers that do not need retrieval.}
+Several recent benchmarks are built so that memory cannot answer them: by swapping entities
+\citep{liu2026seedrg}, by using news or papers published after pre-training \citep{li2025okbench,lin2026hybridrag},
+or by filtering for questions frontier models fail closed-book \citep{do2026irb}. RetrievalQA
+\citep{zhang2024retrievalqa} holds questions whose knowledge is absent from LLMs, the same idea as our invented
+corpus. These works build cleaner benchmarks; we instead measure the problem per question on an existing set-up.
+Per-question closed-book baselines have been used to study robustness to misleading context
+\citep{yigitsert2026reliability}, and \citet{astaraki2026iterative} label each correct answer by the condition it
+needed (no context, gold context, iterative RAG) for large hosted models. \citet{jonah2026controlled}, the closest
+work, condition accuracy on gold-evidence completeness; our secondary rule (\S\ref{sec:method}) measures the same
+quantity.
+
+\paragraph{Parametric and retrieved knowledge.}
+Models answer popular-entity questions well without retrieval \citep{mallen2023popqa}, their knowledge tracks how
+often a fact appears in pre-training data \citep{kandpal2022longtail}, and closed-book accuracy grows with model
+size \citep{roberts2020knowledge}. These results motivate our memory/guess split and our size hypothesis.
+\citet{longpre2021conflicts} urge practitioners to check whether models ``hallucinate rather than read''.
+
+\paragraph{RAG evaluation and attribution.}
+RAG \citep{lewis2020rag} is evaluated by suites that score context relevance, faithfulness and answer quality
+\citep{es2024ragas,saadfalcon2024ares,ru2024ragchecker} and by ability benchmarks \citep{chen2024rgb}. Attribution
+work asks whether an output is supported by a source \citep{rashkin2021ais,gao2023alce}; a lucky pass is a correct
+answer that is not attributable to the labelled evidence. \citet{salemi2024erag} show that relevance labels
+correlate weakly with downstream RAG quality. That gold labels undercount relevant passages is well known in IR
+\citep{arabzadeh2021shallow}, including for near-duplicate corpora \citep{cho2026rare}; our calendar result is an
+instance of it. Following DPR \citep{karpukhin2020dpr}, we also count a passage as relevant when it contains the
+answer string. Lexical answer matching underestimates LLM accuracy \citep{kamalloo2023evaluating}, and LLM judges
+show biases including self-preference \citep{zheng2023judge}, which shapes our judging set-up.

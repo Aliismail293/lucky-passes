@@ -1,0 +1,58 @@
+% Lucky passes: OSF Preprints version (Option A, decided 2026-11-29). ACL style, non-anonymous.
+% Unlike paper/main.tex and paper/codex/ (Ali's own text), every section here was drafted by Claude Code under Ali's
+% direction; the AI-use statement says so. Every number is checked against results/ by scripts/check_numbers.py.
+% Build: uv run python scripts/build_preprint.py  ->  paper/preprint/lucky_passes_preprint.pdf
+\documentclass[11pt]{article}
+
+\usepackage[preprint]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+\newcommand{\repolink}{\url{https://github.com/Aliismail293/lucky-passes/tree/preprint-v1}}
+
+\title{Right Without the Evidence? Measuring Lucky Passes in Small Local RAG}
+
+\author{Ali Ekramy Ismail \\
+  University of Toronto Mississauga \\
+  \texttt{alii.ekramy.ismail@gmail.com}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\section{Introduction}
+\input{sections/introduction}
+\section{Related Work}
+\input{sections/related}
+\section{Method}
+\label{sec:method}
+\input{sections/method}
+\section{Results}
+\label{sec:results}
+\input{sections/results}
+\section{Discussion}
+\label{sec:discussion}
+\input{sections/discussion}
+\section{Conclusion}
+\input{sections/conclusion}
+\section*{Limitations}
+\input{sections/limitations}
+\section*{Data and Code Availability}
+\input{sections/availability}
+\section*{Use of AI Tools}
+\input{sections/ai_use}
+
+\bibliography{references}
+
+\end{document}
