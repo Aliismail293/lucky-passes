@@ -6,7 +6,7 @@ sign-in, and Claude does not enter passwords. Paste each field below; the final 
 | Field | Value |
 |---|---|
 | Server | OSF Preprints |
-| File | `paper/preprint/lucky_passes_preprint.pdf` (in the `lucky-passes-paper` worktree, branch `phase-8-preprint`; also at tag `preprint-v1` on GitHub) |
+| File | `paper/preprint/lucky_passes_preprint.pdf` (in the `lucky-passes-paper` worktree, branch `phase-8-preprint`; also at tag `preprint-v2` on GitHub, which supersedes `preprint-v1`) |
 | Title | Lucky Passes in Small Local RAG Are Rare, and Test Sets Inflate Them (or the option Ali picks in NEEDS_ALI.md) |
 | Licence | CC BY 4.0 (Creative Commons Attribution 4.0 International) |
 | Subject | Physical Sciences and Mathematics → Computer Sciences → Artificial Intelligence and Robotics |
@@ -14,7 +14,7 @@ sign-in, and Claude does not enter passwords. Paste each field below; the final 
 | Authors | Ali Ismail (University of Toronto Mississauga), the only author |
 | Published elsewhere / DOI | No |
 | Conflict of interest | No |
-| Public data | Yes: https://github.com/Aliismail293/lucky-passes/tree/preprint-v1 |
+| Public data | Yes: https://github.com/Aliismail293/lucky-passes/tree/preprint-v2 |
 | Preregistration | No. The hypotheses were committed to the repository before the full run, not registered with a registry. If OSF asks for an explanation, paste: "Hypotheses H1–H4 were written and committed to the public repository before the full run; they were not filed with a registry. Post-hoc analyses are labelled as such in the paper." |
 
 ## Abstract (plain text, for the OSF form)

@@ -4,11 +4,12 @@ Ground rule B2.3: a citation is only used if its page resolves and the title and
 Phase 1 uses this to build paper/citations_verified.md; Phase 7 re-runs it on the final reference list.
 
 Usage:
-    uv run python scripts/verify_citations.py arxiv:2005.11401 doi:10.1162/tacl_a_00276 url:https://...
+    uv run python scripts/verify_citations.py arxiv:2005.11401 doi:10.1162/tacl_a_00276 url:https://... bib:https://...
     uv run python scripts/verify_citations.py --file paper/references.txt --out paper/verified_pages.json
 
 arXiv, ACL Anthology and most publisher pages carry `citation_*` meta tags (the Google Scholar convention);
-for DOIs we ask Crossref, which returns the registered metadata as JSON.
+for DOIs we ask Crossref, which returns the registered metadata as JSON. `bib:` reads a BibTeX record published by the
+venue itself (TMLR, whose OpenReview pages carry no meta tags and sit behind a bot check).
 """
 
 import argparse
@@ -57,8 +58,19 @@ def from_page(url: str) -> dict:
         "date": (tags.get("citation_date") or tags.get("citation_publication_date") or [""])[0],
         "venue": (tags.get("citation_conference_title") or tags.get("citation_journal_title") or [""])[0],
         "abstract": " ".join((tags.get("citation_abstract") or [""])[0].split()),
+        **publication_details(tags),
         "page_text": visible_text(response.text) if url_kind_keeps_text(url) else "",
     }
+
+
+def publication_details(tags: dict[str, list[str]]) -> dict:
+    """Pages, volume and issue from the meta tags, where the page gives them (venue pages do; arXiv doesn't)."""
+    first, last = (tags.get("citation_firstpage") or [""])[0], (tags.get("citation_lastpage") or [""])[0]
+    details = {"pages": f"{first}--{last}" if first and last and first != last else first}
+    details["volume"] = (tags.get("citation_volume") or [""])[0]
+    details["issue"] = (tags.get("citation_issue") or [""])[0]
+    details["publisher"] = (tags.get("citation_publisher") or [""])[0]
+    return {key: value for key, value in details.items() if value}
 
 
 def url_kind_keeps_text(url: str) -> bool:
@@ -98,6 +110,32 @@ def from_crossref(doi: str) -> dict:
         "date": "-".join(str(p) for p in parts if p),
         "venue": (work.get("container-title") or [""])[0],
         "abstract": "",
+        **{key: value for key, value in {
+            "pages": (work.get("page") or "").replace("-", "--"),
+            "volume": work.get("volume") or "",
+            "issue": work.get("issue") or "",
+            "publisher": work.get("publisher") or "",
+        }.items() if value},
+    }
+
+
+BIB_FIELD = re.compile(r"(\w+)\s*=\s*\{((?:[^{}]|\{[^{}]*\})*)\}")
+
+
+def from_bib(url: str) -> dict:
+    response = httpx.get(url, headers=HEADERS, follow_redirects=True, timeout=30)
+    fields = dict(BIB_FIELD.findall(response.text)) if response.status_code == 200 else {}
+    plain = lambda text: " ".join(text.replace("{", "").replace("}", "").split())
+    return {
+        "url": fields.get("url", url),
+        "bib_url": url,
+        "status": response.status_code,
+        "title": plain(fields.get("title", "")),
+        "authors": [plain(a) for a in fields.get("author", "").split(" and ") if a.strip()],
+        "date": fields.get("year", ""),
+        "venue": plain(fields.get("journal") or fields.get("booktitle") or ""),
+        "abstract": "",
+        **{key: plain(fields[key]) for key in ("pages", "volume") if fields.get(key)},
     }
 
 
@@ -109,8 +147,10 @@ def lookup(ref: str) -> dict:
         result = from_crossref(value)
     elif kind == "url":
         result = from_page(value)
+    elif kind == "bib":
+        result = from_bib(value)
     else:
-        raise ValueError(f"unknown reference kind in {ref!r}; use arxiv:, doi: or url:")
+        raise ValueError(f"unknown reference kind in {ref!r}; use arxiv:, doi:, url: or bib:")
     result["ref"] = ref
     result["checked"] = date.today().isoformat()
     result["resolved"] = result["status"] == 200 and bool(result["title"])

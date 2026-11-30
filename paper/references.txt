@@ -39,3 +39,31 @@ arxiv:2211.08411   # kandpal2022longtail
 arxiv:2305.14627   # gao2023alce
 arxiv:2112.12870   # rashkin2021ais
 arxiv:2109.00062   # arabzadeh2021shallow
+
+# Published (venue) versions, cited in the bibliography from 2026-11-30. The arXiv lines above stay because the
+# supporting quotes in related_work_notes.md come from those abstracts.
+doi:10.1145/3770855.3817481   # 2602.10210 HybridRAG-Bench, KDD 2026
+doi:10.1145/3626772.3657957   # 2404.13781 eRAG, SIGIR 2024
+url:https://aclanthology.org/2023.acl-long.546/   # 2212.10511 Mallen
+url:https://aclanthology.org/2020.emnlp-main.437/   # 2002.08910 Roberts
+url:https://aclanthology.org/2021.eacl-main.86/   # 2008.02637 Lewis overlap
+url:https://aclanthology.org/2021.emnlp-main.565/   # 2109.05052 Longpre
+url:https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html   # 2005.11401 RAG
+url:https://aclanthology.org/2024.eacl-demo.16/   # 2309.15217 Ragas
+url:https://aclanthology.org/2024.naacl-long.20/   # 2311.09476 ARES
+doi:10.1609/aaai.v38i16.29728   # 2309.01431 RGB
+url:https://aclanthology.org/2023.acl-long.307/   # 2305.06984 Kamalloo
+doi:10.52202/075280-2020   # 2306.05685 Zheng
+url:https://aclanthology.org/D18-1259/   # 1809.09600 HotpotQA
+url:https://aclanthology.org/P19-1612/   # 1906.00300 Lee
+url:https://aclanthology.org/2020.emnlp-main.550/   # 2004.04906 DPR
+url:https://aclanthology.org/P19-1416/   # 1906.02900 Min
+url:https://proceedings.mlr.press/v202/kandpal23a.html   # 2211.08411 Kandpal
+url:https://aclanthology.org/2023.emnlp-main.398/   # 2305.14627 ALCE
+doi:10.1162/coli_a_00486   # 2112.12870 Rashkin
+doi:10.1007/s10791-022-09411-0   # 2109.00062 Arabzadeh
+url:https://aclanthology.org/2024.findings-acl.415/   # 2402.16457 RetrievalQA (candidate id)
+url:https://proceedings.neurips.cc/paper_files/paper/2024/hash/27245589131d17368cccdfa990cbf16e-Abstract-Datasets_and_Benchmarks_Track.html   # 2408.08067 RAGChecker
+url:https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/65b9eea6e1cc6bb9f0cd2a47751a186f-Abstract-round2.html   # 2104.08663 BEIR
+url:https://aclanthology.org/2026.acl-long.923/   # 2604.19047 RARE
+bib:https://jmlr.org/tmlr/papers/bib/pa5TnBdyDP.bib   # 2601.19827 Astaraki, TMLR 2026

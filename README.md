@@ -17,6 +17,8 @@ questions for corpora that have none.
 
 **Overstatement = answer accuracy − true-pass rate = lucky-pass rate.**
 
+**Preprint:** `paper/preprint/lucky_passes_preprint.pdf` at tag `preprint-v2`, which supersedes `preprint-v1`.
+
 ## Reproduce in 3 commands
 
 You need [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com) with the models in `configs/`.

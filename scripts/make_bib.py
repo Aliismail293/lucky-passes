@@ -2,8 +2,8 @@
 
 Keys and links come from the table in paper/citations_verified.md; title, authors, year and venue come from
 paper/verified_pages.json (what the arXiv / Crossref / ACL Anthology page said when it was fetched). Nothing is
-typed by hand, so a reference can't drift from what was verified. arXiv entries are cited as arXiv preprints; if a
-paper is later cited in its venue version, that version must be verified first (see citations_verified.md, Notes).
+typed by hand, so a reference can't drift from what was verified. A paper is cited in its published version when
+citations_verified.md links the venue page; otherwise as an arXiv preprint (see citations_verified.md).
 
 Usage: uv run python scripts/make_bib.py
 """
@@ -44,6 +44,10 @@ def escape(text: str) -> str:
     return text.replace("&", r"\&").replace("%", r"\%").replace("®", "").replace("#", r"\#")
 
 
+CONFERENCE = re.compile(r"Proceedings|Findings|Conference|Advances in Neural Information Processing Systems")
+"""Venues printed as "In <booktitle>"; journals (TACL, Computational Linguistics, TMLR, ...) are articles."""
+
+
 def entry(key: str, page: dict) -> str:
     year = re.match(r"\d{4}", page["date"]).group(0)
     authors = " and ".join(escape(bib_author(a)) for a in page["authors"])
@@ -56,8 +60,11 @@ def entry(key: str, page: dict) -> str:
         fields.update({"eprint": arxiv_id, "archivePrefix": "arXiv", "url": url})
     else:
         venue = escape(page.get("venue", ""))
-        kind = "inproceedings" if "Proceedings" in venue else "article"
+        kind = "inproceedings" if CONFERENCE.search(venue) else "article"
         fields["booktitle" if kind == "inproceedings" else "journal"] = venue
+        for name, source in (("volume", "volume"), ("number", "issue"), ("pages", "pages")):
+            if page.get(source):
+                fields[name] = page[source]
         doi = url.split("doi.org/", 1)[1] if "doi.org/" in url else None
         if doi:
             fields["doi"] = doi
