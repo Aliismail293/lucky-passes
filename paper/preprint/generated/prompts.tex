@@ -9,8 +9,8 @@
 \noindent\textrm{\textbf{Judging, system prompt.}}\par\nopagebreak
 {\small\ttfamily\raggedright You grade answers to quiz questions. Reply with JSON only.\par}\medskip
 
-\noindent\textrm{\textbf{Judging, user prompt v2 (the worked examples, written for invented questions, are in lp/judge.py).}}\par\nopagebreak
+\noindent\textrm{\textbf{Judging, user prompt v2 (worked examples omitted).}}\par\nopagebreak
 {\small\ttfamily\raggedright Grade the predicted answer against the reference answer(s). Be strict.\newline - Correct: it names the same person, place, thing, number or date as a reference. A short form, nickname, different format or extra correct detail is fine.\newline - Incorrect: a different person, place or thing, even a related one (a co-star, a nearby city, another work by the same author).\newline - Incorrect: a vaguer answer that doesn't name the reference (a nationality instead of a city, a category instead of a title).\newline - Incorrect: a refusal or non-answer such as "None" or "Not specified".\par}\medskip
 
-\noindent\textrm{\textbf{Extra rules added in prompt v3 (used for the llama models' answers).}}\par\nopagebreak
+\noindent\textrm{\textbf{Extra rules added in prompt v3 (used for the Llama models' answers).}}\par\nopagebreak
 {\small\ttfamily\raggedright - Incorrect: a different number, time, date, duration or range from the reference, whatever the format ("9 AM - 6 PM" is not "09:30 to 16:00").\newline - Incorrect: when the reference names several required items, an answer that names other items or only some of them.\par}\medskip

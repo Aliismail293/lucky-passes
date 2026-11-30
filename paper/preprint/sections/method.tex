@@ -1,10 +1,12 @@
 \paragraph{Outcome classes.}
 For each question, generator, retriever and $k$ we record whether the answer is judged correct and whether a gold
 passage is among the top $k$, giving the four classes of Figure~\ref{fig:outcomes}. Answer accuracy minus the
-true-pass rate equals the lucky-pass rate. Our pre-registered main rule counts a question as retrieved if
-\emph{any} gold passage is in the top $k$. On HotpotQA, where every question has two gold paragraphs, we also
-report \emph{partial-evidence} answers: correct although not \emph{all} gold paragraphs were retrieved. Each
-question is also answered closed-book; a lucky pass whose closed-book answer is correct is \emph{memory lucky}.
+true-pass rate equals the lucky-pass rate, which in turn is the miss rate (the share of questions with no gold
+passage retrieved) times the accuracy given a miss. Our pre-registered main rule counts a question as retrieved if
+\emph{any} gold passage is in the top $k$. We also report \emph{partial-evidence} answers: correct although not
+\emph{all} gold passages were retrieved. This differs from a lucky pass only for questions with several gold
+passages: every HotpotQA question and a few NQ questions. Each
+question is also answered closed-book; a lucky pass whose closed-book answer is correct is \emph{memory-lucky}.
 
 \paragraph{Data.}
 We sample 150 questions per dataset with a fixed seed. \textbf{HotpotQA} \citep{yang2018hotpotqa}: the distractor
@@ -17,7 +19,8 @@ generated one chunk at a time, so each has a single gold chunk, and checked by a
 family. Appendix~\ref{app:setup} gives the construction details.
 
 \paragraph{Models, retrieval and judging.}
-The generators are Qwen2.5 7B, Llama 3.1 8B and Llama 3.2 3B, served by Ollama at temperature 0. The prompt % nocheck (model versions)
+The generators are Qwen2.5 7B, Llama 3.1 8B and Llama 3.2 3B (Qwen 7B, Llama 8B and Llama 3B in tables),
+served by Ollama at temperature 0. The prompt % nocheck (model versions)
 (Appendix~\ref{app:prompts}) asks for a short answer from the passages but, like a typical application prompt,
 does not forbid answering from memory. Retrievers are BM25 \citep{robertson2009bm25}, dense retrieval with
 nomic-embed-text, and their reciprocal rank fusion \citep{cormack2009rrf}; the core grid crosses all three with

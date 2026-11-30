@@ -61,3 +61,26 @@ check_numbers can verify them. The earlier review round of the fact-sheet versio
 | 4. Number attachments | Fixed (hybrid miss counts; question counts; exact interval). The abstract now also gives "up to 24.8% with BM25". |
 | 5. "All available in our released code" overstated | Now: "our released scripts implement them for the datasets here and need only per-question logs of …". Answer-in-context is noted to work only for short extractive answers, and to need no gold labels. |
 | 5. Title subtitle | **Not taken.** The title asks the question the paper answers. Ali can change it on OSF before submitting. |
+
+## Presentation review (after the 2026-11-30 revision; `reviews/review_presentation.md`)
+
+| Point | Change |
+|---|---|
+| 1. Table 2 too small | Body `\scriptsize` with `\tiny` intervals, `tabcolsep` 4pt, Hit@5 without interval and defined in the caption. |
+| 2. Appendix floats before their sections | Each float follows its section's text; `\FloatBarrier` before every appendix section. |
+| 3. Model names | Short table names (Qwen 7B, Llama 8B, Llama 3B) defined once in §3; "Llama models'" capitalised. |
+| 4. Table 1 | "Lucky, ans. not in ctx." defined; count column labelled ($n$); caption says partial evidence equals "Lucky" where each question has one gold passage, and §3 now says partial evidence differs from a lucky pass only for questions with several gold passages. |
+| 5. Table 2 caption | "...only for questions with several gold passages". |
+| 6. Figure 1 | Caption says the two left cells are the same question with hybrid and BM25 retrieval, and that questions are quoted as in the datasets (the lower-case question is NQ's own text); typographic quotes; italic $k$; "Miss" renamed "Wrong, no gold". |
+| 7. Palette | Figure 4 encodes datasets with ink and greys plus markers, not the retriever hues; Figure 3b bars use the blue of 3a. |
+| 8. Print size | Figure 3a legend at 7 pt; Figure 4 drawn at column width with the legend above the plot; "Holm (60)" / "Holm (27)" headers. |
+| 9. Figure 2a zeros; "18 combinations" | **Zeros kept** as coloured baseline ticks with the caption note, so a zero bar stays visible per retriever. The 18-setting claim now cites Table 2. |
+| 10. "Three checks (Figure 3)" | Now cites Figure 3 and Table 3. |
+| 11. Table order | Table numbers follow first mention. |
+| 12. Repetition | The rate identity is stated once in §3; §4.1 and §5 no longer repeat it. Check steps 1 (miss rate as an upper bound) and 2 (count, giving the rate) no longer overlap. The check stays in the abstract, intro and §5 as the paper's practical contribution. |
+| 13. Terminology | "memory-lucky" throughout; "BEIR NQ". |
+| 14. URL gaps | Data and Code Availability is set ragged-right. |
+| 15. References as arXiv preprints | **Not changed.** The bibliography is generated from the verified arXiv records by `scripts/make_bib.py`; switching to venue entries would bypass that check. Listed for Ali in NEEDS_ALI.md as optional. |
+| 16. Thousands separators | 20,000 and 66,581 now use separators; `check_numbers.py` joins `{,}` separated digits before checking (with a test). |
+| 17. Phrasing | All three applied. |
+| 18. $n = 149$ | "149 for Llama 3.1 8B on the calendar" in Table 1, Limitations and Appendix A. |

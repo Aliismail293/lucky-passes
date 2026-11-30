@@ -1,10 +1,9 @@
 \paragraph{What the public result means.}
-The lucky-pass rate is a miss rate times an accuracy given a miss, and our public benchmarks drove the first factor
-near zero: HotpotQA questions name one of their entities, and the NQ pool holds every gold passage among only
-20000 random distractors. A practitioner's corpus, with near-duplicate documents and vaguer questions, will likely
+Our public benchmarks drove the miss rate near zero: HotpotQA questions name one of their entities, and the NQ pool holds every gold passage among only
+20{,}000 random distractors. A practitioner's corpus, with near-duplicate documents and vaguer questions, will likely
 miss more often. The low public rates therefore describe these benchmark set-ups rather than small models in
-general, and how often small models answer correctly with no evidence at all remains open. Partial evidence, in
-contrast, is clearly often enough.
+general, and how often small models answer correctly with no evidence at all remains open. Partial evidence, by
+contrast, often suffices.
 
 \paragraph{The test set decides the count.}
 A test set built by generating one question per chunk labels one chunk as gold. On documents with repeated
@@ -17,9 +16,10 @@ and reject at generation time questions with widely shared answers or no named s
 Given per-question logs of retrieved ids, gold ids and judged answers, which our released scripts produce for the
 datasets here:
 \begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
-\item \emph{Bound it.} Report the share of questions with no gold passage retrieved, and the accuracy on them;
-  the lucky-pass rate is their product.
-\item \emph{Count} the correct answers among those questions.
+\item \emph{Bound it.} Report the miss rate, the share of questions with no gold passage retrieved; the
+  lucky-pass rate cannot exceed it.
+\item \emph{Count} the correct answers among those questions; their share times the miss rate is the lucky-pass
+  rate.
 \item \emph{Check the test set.} For each lucky pass, test whether a retrieved non-gold passage contains the answer
   (this suits short, extractive answers and needs no gold labels), whether many documents share the answer, whether
   the question names its subject, and whether the judge's verdict holds.

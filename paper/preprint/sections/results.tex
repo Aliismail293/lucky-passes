@@ -15,17 +15,19 @@ was not retrieved. Whiskers are exact 95\% intervals; Appendix~\ref{app:full} ha
 \input{tables/main}
 \caption{Lucky passes are near zero on the public benchmarks and the invented corpus, and largest on the calendar,
 where most have the answer in a retrieved non-gold passage. Hybrid retrieval, $k = 5$; rates in \%; $n = 150$
-questions per dataset (48 invented; 149 for one calendar cell). ``No gold retr.'': questions where a lucky pass was
-possible. ``Partial evid.'': correct with not all gold passages retrieved. Intervals are in Appendix~\ref{app:full}.}
+questions per dataset (48 invented; 149 for Llama 3.1 8B on the calendar). ``No gold retr.'': questions where a
+lucky pass was possible. ``Lucky, ans.\ not in ctx.'': lucky passes whose retrieved passages do not contain the gold
+answer. ``Partial evid.'': correct with not all gold passages retrieved, which equals ``Lucky'' where each question
+has one gold passage. Intervals are in Appendix~\ref{app:full}.}
 \label{tab:main}
 \end{table}
 
 \subsection{Lucky passes are rare because retrieval rarely misses}
 \label{sec:public}
 On HotpotQA and NQ the lucky-pass rate is at most 1.3\% in all 18 combinations of dataset, generator and retriever
-(Figure~\ref{fig:rates}a), and 0.0\% for every model with hybrid retrieval (Table~\ref{tab:main}). The reason is a
-lack of opportunity rather than models that need the evidence: the lucky-pass rate is the miss rate times the
-accuracy given a miss, and hybrid retrieval left only 1 HotpotQA and 4 NQ questions with no gold passage. Pooled
+(Table~\ref{tab:full} in Appendix~\ref{app:full}; Figure~\ref{fig:rates}a shows Qwen2.5 7B), and 0.0\% for every
+model with hybrid retrieval (Table~\ref{tab:main}). The reason is a lack of opportunity rather than models that
+answer without evidence: hybrid retrieval left only 1 HotpotQA and 4 NQ questions with no gold passage. Pooled
 over all retrievers, which is mostly BM25, the few misses were answered correctly for 3 of 13 HotpotQA and 2 of 15
 NQ questions, and 8 of the 9 public lucky passes had the answer in a retrieved non-gold passage anyway. On these
 benchmarks we see almost no correct answers without the evidence in context.
@@ -54,11 +56,11 @@ On the calendar, hybrid retrieval missed every gold chunk for about a third of q
 answers were lucky passes (Table~\ref{tab:main}). Most of them say little about memory or retrieval. The
 calendar repeats field values across courses, so the answer to ``How is the course delivered?'' (``In Class'')
 appears in many entries, only one of which is labelled gold, and some generated questions name no course at all.
-Three post-hoc checks agree (Figure~\ref{fig:calendar}). Counting only lucky passes whose retrieved text does not
+Three post-hoc checks agree (Figure~\ref{fig:calendar}, Table~\ref{tab:thresholds}). Counting only lucky passes whose retrieved text does not
 contain the answer, in the spirit of DPR's answer-string relevance \citep{karpukhin2020dpr}, leaves 2.7--6.0\% per
 setting; this is a floor, since a guess of the commonest value is also removed. Questions whose answer appears in
 at least 10 of the 125 chunks account for 234 of the 270 calendar lucky-pass records, and the conclusion holds for
-every threshold from 2 to 20 chunks (Appendix~\ref{app:full}). In a random sample of 30 lucky-pass records, 22 were
+every threshold from 2 to 20 chunks. In a random sample of 30 lucky-pass records, 22 were
 a question naming no course or an answer present in a non-gold chunk. Counting only contains-match decisions, the
 rate is still 8.0--19.5\% per setting, so the effect does not come from the LLM judge.
 

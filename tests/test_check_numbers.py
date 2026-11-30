@@ -30,3 +30,8 @@ def test_small_ints_years_citations_and_comments_are_skipped(tmp_path):
 def test_markdown_is_not_evidence(tmp_path):
     (tmp_path / "FINDINGS.md").write_text("The rate was 37.4%.")
     assert "37.4" not in check_numbers.numbers_in_results(tmp_path)
+
+
+def test_thousands_separators_are_joined_before_checking():
+    assert check_numbers.unverified_numbers("a pool of 66{,}581 passages", {"66581"}) == []
+    assert check_numbers.unverified_numbers("a pool of 66{,}582 passages", {"66581"}) == [(1, "66582")]

@@ -6,7 +6,8 @@ preprint (paper/preprint/main.tex and paper/preprint/sections/*.tex, if present)
 Checked: every decimal number (62.3), every percentage (62%), and every integer of 11 or more that isn't a
 year between 1900 and 2100. Small integers ("3 retrievers", "k = 5") and LaTeX commands, citations, labels and
 comments are skipped. A results value of 0.623 counts as 62.3, 62 and 0.62, so rounding is accepted.
-A line can opt out with the comment `% nocheck`, which reviewers will see.
+A line can opt out with the comment `% nocheck`, which reviewers will see. Thousands separators written as `{,}`
+(66{,}581) are joined before checking, so a separated number is checked as one number.
 
 Evidence is machine-written files only: .json, .csv and .tex under results/. Markdown is not evidence, because
 some of it is prose written by people or Claude (FINDINGS.md); it would otherwise vouch for its own numbers.
@@ -19,6 +20,7 @@ from pathlib import Path
 
 from lp.config import REPO_ROOT
 
+THOUSANDS = re.compile(r"(?<=\d)\{,\}(?=\d{3})")
 NUMBER = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)(\s*\\?%)?")
 STRIP = [
     re.compile(r"(?<!\\)%.*$"),
@@ -64,6 +66,7 @@ def unverified_numbers(tex: str, allowed: set[str]) -> list[tuple[int, str]]:
     for lineno, line in enumerate(tex.splitlines(), start=1):
         if "% nocheck" in line:
             continue
+        line = THOUSANDS.sub("", line)
         for pattern in STRIP:
             line = pattern.sub(" ", line)
         for match in NUMBER.finditer(line):
