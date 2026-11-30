@@ -1,34 +1,33 @@
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/outcomes.pdf}
+\caption{Every answer falls into one of four outcome classes, and only a lucky pass makes answer accuracy overstate
+retrieval. Each cell shows a real answer by Qwen2.5 7B from our runs (top five passages).}
+\label{fig:outcomes}
+\end{figure}
+
 A team that builds a RAG system over its own documents usually tests it with a set of questions and reference
 answers, and reports the share answered correctly. That number mixes two different successes: the retriever found
 the passage that holds the answer and the model used it, or the model produced the right answer without that
-passage, from its own memory, from a neighbouring passage, or by a plausible guess. Only the first says that the
-retrieval part of the system works. Aggregate scores are known to hide what models actually do
-\citep{lewis2021overlap}, and on public benchmarks the confound between retrieval and recall is now widely noted
-\citep{lin2026hybridrag,liu2026seedrg}.
+passage, from its own memory, from a neighbouring passage or by a plausible guess. Only the first shows that
+retrieval works. Aggregate scores are known to hide what models actually do \citep{lewis2021overlap}, and the
+confound between retrieval and recall on public benchmarks is widely noted \citep{lin2026hybridrag,liu2026seedrg}.
 
 We call the second kind of success a \emph{lucky pass}: an answer judged correct although no gold passage is among
-the $k$ retrieved. Its rate is exactly how much answer accuracy exceeds the \emph{true-pass} rate, the share of questions
-answered correctly with a gold passage retrieved. Closest to us, \citet{jonah2026controlled} found that accuracy on questions with incomplete gold
-evidence reaches 0.35--0.71 % nocheck (quoted from the cited paper)
-on widely disseminated corpora such as HotpotQA, with hosted models, and concluded that ``raw accuracy can overstate
-retrieval-attributable performance''. We ask the same question per question, for the setting many practitioners
-actually run: small open-weight models served locally, standard retrievers, and their own documents.
-
-We pre-registered four hypotheses before the full run (\S\ref{sec:method}). The data supported none of them as
-stated, and the reasons are the main contribution:
-\begin{itemize}
-\setlength\itemsep{0pt}
-\item \textbf{Rare because retrieval rarely misses.} On HotpotQA and NQ, lucky passes are at most 1.3\% per setting
-  ($n = 150$). With hybrid retrieval at $k = 5$, retrieval missed every gold passage for only 1 (HotpotQA) and 4
-  (NQ) of 150 questions, and none of those misses was answered correctly. The lucky-pass rate is the product of a
-  miss rate and an accuracy given a miss, and on these benchmarks the first factor is close to zero.
-\item \textbf{A test-set pitfall.} On a real course calendar, apparent lucky passes reach 12.7--15.4\%, but most come
-  from questions that name no course or from answers (``In Class'', ``Science'') that appear in many courses'
-  entries, so retrieving the labelled chunk was not needed to get them right. We show this with a threshold-free
-  answer-in-context rule, a threshold sweep and a categorised sample, and argue that the pitfall is likely for
-  single-chunk question generators on documents with repeated field values.
-\item \textbf{An open, local, reproducible harness} that classifies every (question, model, retriever, $k$) into
-  true pass, grounding failure, lucky pass or miss, splits lucky passes into memory and guess using a closed-book
-  answer, and recomputes every analysis from cached records. We also give a four-step check for one's own
-  application (\S\ref{sec:discussion}).
+the $k$ retrieved (Figure~\ref{fig:outcomes}). Its rate is exactly how much answer accuracy exceeds the true-pass
+rate. Closest to us, \citet{jonah2026controlled} showed with hosted models that accuracy on questions with
+incomplete gold evidence can be high, concluding that ``raw accuracy can overstate retrieval-attributable
+performance''. We measure lucky passes per question in the setting many practitioners run: small open-weight
+models served locally, standard retrievers, and both public benchmarks and real documents. Our findings are:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item \textbf{Lucky passes are rare on HotpotQA and NQ because retrieval almost never misses every gold passage.}
+  With hybrid retrieval, a lucky pass was possible for only 1 and 4 of 150 questions, and none occurred.
+\item \textbf{Partial-evidence correct answers are common.} On HotpotQA, models answered 17.9--44.6\% of questions
+  correctly when one of their two gold paragraphs was missing, consistent with \citet{jonah2026controlled}.
+\item \textbf{Test-set artifacts on real documents can masquerade as lucky passes, and a four-step check catches
+  them.} On a university course calendar, most apparent lucky passes came from questions that name no course or
+  from answers shared by many entries. Bounding by the miss rate and testing whether the answer appears in the
+  retrieved text separates these from genuine lucky passes (\S\ref{sec:discussion}).
 \end{itemize}
+We pre-registered four hypotheses before the full run; none held as stated, and \S\ref{sec:hypotheses} reports
+how each fared. Code, per-question records and every analysis are released.

@@ -1,7 +1,5 @@
 With small local models and standard retrievers, answer-only accuracy barely overstated retrieval on HotpotQA and
-NQ, mainly because retrieval almost never missed every gold passage; models did, however, often answer correctly
-with only part of the evidence. On a real course calendar, an apparent 12.7--15.4\% overstatement came mostly from
-questions and answers that any retrieved entry could satisfy. None of our four pre-registered hypotheses was
-supported as stated. The useful outcome is a measurement lesson: report the miss rate and the accuracy given a miss
-alongside any lucky-pass rate, and audit the gold labels and questions before attributing a correct answer to
-memory or luck.
+NQ, because retrieval almost never missed every gold passage; models did, however, often answer correctly from
+partial evidence. On a real course calendar, most apparent lucky passes came from questions and answers that any
+retrieved entry could satisfy. Reporting the miss rate and the accuracy given a miss alongside any lucky-pass rate,
+and checking the test set before attributing a correct answer to memory or luck, makes the measure trustworthy.

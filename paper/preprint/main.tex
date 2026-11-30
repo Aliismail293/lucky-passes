@@ -1,6 +1,7 @@
 % Lucky passes: OSF Preprints version (Option A, decided 2026-11-29). ACL style, non-anonymous.
 % Unlike paper/main.tex and paper/codex/ (Ali's own text), every section here was drafted by Claude Code under Ali's
 % direction; the AI-use statement says so. Every number is checked against results/ by scripts/check_numbers.py.
+% Figures and tables come from scripts/make_preprint_assets.py; never edit them by hand.
 % Build: uv run python scripts/build_preprint.py  ->  paper/preprint/lucky_passes_preprint.pdf
 \documentclass[11pt]{article}
 
@@ -15,14 +16,17 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
+\usepackage{enumitem}
 
 \newcommand{\repolink}{\url{https://github.com/Aliismail293/lucky-passes/tree/preprint-v1}}
+% Ali's U of T email goes here (NEEDS_ALI.md asks for it).
+\newcommand{\authoremail}{[U of T email]}
 
-\title{Right Without the Evidence? Measuring Lucky Passes in Small Local RAG}
+\title{Lucky Passes in Small Local RAG Are Rare, \\ and Test Sets Inflate Them}
 
-\author{Ali Ekramy Ismail \\
+\author{Ali Ismail \\
   University of Toronto Mississauga \\
-  \texttt{alii.ekramy.ismail@gmail.com}}
+  \texttt{\authoremail}}
 
 \begin{document}
 \maketitle
@@ -54,5 +58,8 @@
 \input{sections/ai_use}
 
 \bibliography{references}
+
+\appendix
+\input{sections/appendix}
 
 \end{document}

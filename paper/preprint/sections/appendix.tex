@@ -1,0 +1,100 @@
+\begin{table*}[t]
+\centering
+\tiny
+\setlength{\tabcolsep}{2pt}
+\input{tables/full}
+\caption{Lucky passes stay at or below 1.3\% on HotpotQA and NQ in every setting of the core grid ($k = 5$).
+Rates in \%; $^{e}$exact 95\% intervals, $^{b}$pre-registered bootstrap intervals (which collapse to $[0, 0]$ when
+nothing is observed). Partial-evidence answers are correct with not all gold passages retrieved, which differs from
+a lucky pass only on HotpotQA.}
+\label{tab:full}
+\end{table*}
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tests}
+\caption{Only the calendar has enough misses for the lucky-pass comparisons to detect anything. Paired exact
+McNemar tests; ``Diff.'' is the first condition minus the second in percentage points; ``lucky'' is the main rule
+and ``partial'' the partial-evidence rule on HotpotQA. In H3, ``Llama'' compares Llama 3.1 8B with Llama 3.2 3B.}
+\label{tab:tests}
+\end{table*}
+\begin{table*}[t]
+\centering
+\small
+\input{tables/judges}
+\caption{The chosen judges agree with the reference labels on 90.3\% of 144 items but err in opposite directions.
+Rates in \% with bootstrap intervals; the first row is the first pilot's judge, which accepted every wrong answer.}
+\label{tab:judges}
+\end{table*}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/ksweep.pdf}
+\caption{Lucky passes rise as $k$ falls only on the calendar, the one dataset with enough misses (Qwen2.5 7B,
+hybrid retrieval).}
+\label{fig:ksweep}
+\end{figure}
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\input{tables/thresholds}
+\caption{Dropping calendar questions whose answer appears in many chunks removes most lucky passes, whatever the
+threshold. ``Chunks'': minimum number of the 125 chunks containing the answer for a question to be dropped;
+``Pooled'': remaining lucky-pass rate over the nine settings, with exact interval.}
+\label{tab:thresholds}
+\end{table}
+
+\section{Set-up details}
+\label{app:setup}
+\paragraph{HotpotQA.} The distractor dev split has 7405 questions; 6947 remain after yes/no questions, which a coin
+flip answers half the time, are dropped. The retrieval pool is every paragraph of every dev question, deduplicated
+by title (66581 passages). A first pilot that retrieved only from each question's own ten paragraphs always found
+gold, so lucky passes could not occur.
+
+\paragraph{NQ.} BEIR \texttt{nq} queries and gold passages are joined to NQ-open short answers on normalised
+question text; 2255 of 3452 queries matched. The pool is every gold passage plus a fixed-seed sample of 20000
+distractors. Data files are pinned to fixed revisions.
+
+\paragraph{Generated questions.} For the invented corpus (38 chunks) and the calendar (125 chunks), Qwen2.5 7B wrote
+questions from one chunk at a time and Llama 3.1 8B verified them, rejecting questions that were too lexical, % nocheck (model versions)
+ambiguous, unsupported or unanswerable. This left 48 invented questions (34 rejected as too lexical) and 150
+calendar questions (59 rejected as too lexical). The verifier passed calendar questions that name no course.
+
+\paragraph{Models and retrieval.} All generators run in Ollama with temperature 0, seed 13 and a 4096-token % nocheck (configured context window, lp/config.py)
+context. Dense retrieval uses nomic-embed-text with its query and document prefixes. The hybrid retriever fuses
+the BM25 and dense rankings by reciprocal rank fusion with constant 60. One Llama 3.1 8B call on a calendar
+question with a long exclusion list timed out twice and is excluded, so three calendar cells have $n = 149$.
+
+\section{Full results}
+\label{app:full}
+Table~\ref{tab:full} gives every cell of the core grid with intervals. Figure~\ref{fig:ksweep} shows the $k$ sweep,
+and Table~\ref{tab:thresholds} the calendar boilerplate sweep. Pooled over all models and retrievers, retrieval
+missed every gold passage for 13 HotpotQA and 15 NQ questions; at least one answer was correct for 3 of the 13
+(23.1\% [5.0, 53.8]) and 2 of the 15 (13.3\% [1.7, 40.5]).
+
+\section{Statistical tests}
+\label{app:tests}
+Table~\ref{tab:tests} lists the paired comparisons. ``Disc.'' gives the discordant questions in each direction.
+Holm$_{60}$ adjusts over all 60 McNemar tests computed; that family includes tests with no discordant pairs, which
+cannot reject, and duplicates (on single-gold datasets the two rules coincide). Holm$_{27}$ adjusts over the 27
+remaining tests. Both families were fixed after seeing the data. On the calendar, the accuracy given a miss shows
+no detectable change across $k$ (46.1\%, 49.3\% and 43.4\% at $k = 1, 3, 5$; $n$ = 89, 71, 53), and the 89 misses at
+$k = 1$ times the $k = 5$ rate predict 38.6 lucky passes against 41 observed, so the rise with smaller $k$ is mostly
+more misses. Closed-book, Llama 3.1 8B beats Llama 3.2 3B on NQ (42.7\% vs 34.0\%, unadjusted $p = 0.015$) but % nocheck (model versions)
+not detectably on HotpotQA ($p = 0.58$). Across the 12 hybrid dataset-model cells, closed-book accuracy and the
+lucky-pass rate have Spearman $\rho = -0.57$ (permutation $p = 0.06$), a sign set by the calendar alone.
+
+\section{Judges}
+\label{app:judges}
+Contains-match decides an answer when the gold answer appears in it; empty and ``unknown''-style answers are wrong
+by rule; everything else goes to the LLM judges. Qwen2.5 7B's answers need both Llama 3.1 8B and Gemma 2 9B to % nocheck (model versions)
+accept (prompt v2); the Llama models' answers are judged by Qwen2.5 7B with prompt v3. A random quarter of
+contains-match acceptances also goes to the judges. They accepted 26.0\% of the answers contains-match rejected,
+some of them correct paraphrases, and rejected 3.1\% of the sampled answers it accepted. The judges were chosen by
+agreement with reference labels written by Claude Opus on 144 pilot items from HotpotQA and the invented corpus,
+the same items they are scored on in Table~\ref{tab:judges}; no human labels were used.
+
+\section{Prompts}
+\label{app:prompts}
+\input{generated/prompts}

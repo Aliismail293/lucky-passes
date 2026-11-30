@@ -1,8 +1,9 @@
 """Build the OSF preprint PDF (paper/preprint/lucky_passes_preprint.pdf) and its source zip.
 
-Stages paper/preprint/main.tex, its sections and tables, the ACL style files, references.bib and the figures in a
-temporary folder, then compiles with tectonic (brew install tectonic). Refuses to build if scripts/check_numbers.py
-fails, so a PDF with an unverified number can't be made. The main table is regenerated first.
+Regenerates the preprint's figures and tables (scripts/make_preprint_assets.py), stages paper/preprint/main.tex with
+its sections, tables, figures and generated prompts, the ACL style files and references.bib in a temporary folder,
+then compiles with tectonic (brew install tectonic). Refuses to build if scripts/check_numbers.py fails, so a PDF
+with an unverified number can't be made. Prints every overfull box and undefined reference from the log.
 
 Usage: uv run python scripts/build_preprint.py
 """
@@ -25,19 +26,18 @@ def run(*args: str) -> bool:
 
 
 def main() -> int:
-    if not run(str(REPO / "scripts" / "make_preprint_table.py")):
+    if not run(str(REPO / "scripts" / "make_preprint_assets.py")):
         return 1
     if not run(str(REPO / "scripts" / "check_numbers.py")):
         print("check_numbers failed; not building the preprint", file=sys.stderr)
         return 1
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
-        for name in ("main.tex", "sections", "tables"):
+        for name in ("main.tex", "sections", "tables", "figures", "generated"):
             source = PREPRINT / name
             (shutil.copytree if source.is_dir() else shutil.copy)(source, stage / name)
         for name in ("acl.sty", "acl_natbib.bst", "references.bib"):
             shutil.copy(PAPER / name, stage / name)
-        shutil.copytree(PAPER / "figures", stage / "figures", ignore=shutil.ignore_patterns("*.png"))
         result = subprocess.run(["tectonic", "--keep-logs", "main.tex"], cwd=stage)
         if result.returncode != 0:
             print("tectonic failed", file=sys.stderr)
@@ -50,10 +50,9 @@ def main() -> int:
                 ):
                     archive.write(path, path.relative_to(stage).as_posix())
         log = (stage / "main.log").read_text(errors="replace")
-        for marker in ("undefined", "Overfull \\hbox"):
-            for line in log.splitlines():
-                if marker in line and ("Citation" in line or "Reference" in line or "Overfull" in line):
-                    print("warning:", line)
+        for line in log.splitlines():
+            if "Overfull" in line or ("undefined" in line and ("Citation" in line or "Reference" in line)):
+                print("warning:", line)
     print(f"wrote {PREPRINT / PDF_NAME}")
     return 0
 

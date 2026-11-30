@@ -1,16 +1,11 @@
-Retrieval-augmented generation (RAG) is usually scored by answer accuracy alone, but a correct answer does not
-show that retrieval found the evidence. We call a correct answer with no gold passage in the top $k$ a
-\emph{lucky pass} and measure how often it happens with three small open-weight models (3B--8B parameters), three
-retrievers and four datasets: HotpotQA, Natural Questions (NQ), a university course calendar, and an invented
-corpus that no model can have seen. Correctness is decided by string matching and, where that fails, by LLM
-judges that were checked against another model's labels, not human ones. On HotpotQA and NQ, lucky passes are
-rare: at most 1.3\% in each of 18 settings ($n = 150$ questions each; exact upper bounds 2.4--4.7\%), mainly because
-retrieval almost never missed every gold passage, and 8 of the 9 lucky passes there had the answer in a retrieved
-passage anyway. Models did often answer correctly with only part of the evidence: 17.9--44.6\% correct per
-setting on HotpotQA questions missing one of their two gold paragraphs. On the course calendar, 12.7--15.4\% of answers were lucky passes
-with hybrid retrieval at $k = 5$ (up to 24.8\% with BM25), but most cannot be told apart from artifacts of the test
-set: questions that name no course, and answers such as ``In Class'' that appear in many courses' entries. Lucky
-passes whose retrieved context did not contain the answer were 2.7--6.0\% per setting. The invented-corpus control
-was uninformative, because dense and hybrid retrieval never missed on it. The practical lesson is that a
-lucky-pass count is only as good as the gold labels and questions behind it. We release the code, per-question
-records, and a four-step check for one's own RAG application.
+Retrieval-augmented generation (RAG) is usually evaluated by answer accuracy alone, yet a correct answer does not
+show that retrieval found the evidence. We measure \emph{lucky passes}, correct answers with no gold passage among
+those retrieved, for three small open-weight models served locally, three retrievers and four datasets: HotpotQA,
+Natural Questions, a university course calendar and an invented corpus. We find three things. First, on the public
+benchmarks lucky passes are rare, at most 1.3\% per setting, because retrieval almost never misses every gold
+passage. Second, correct answers from partial evidence are common: on HotpotQA, models answered up to 44.6\% of
+questions correctly when one of their two gold paragraphs was missing. Third, on real documents, test-set
+artifacts can masquerade as lucky passes: on the course calendar, most apparent lucky passes came from questions
+that name no course or from answers shared by many entries. A four-step check, which bounds lucky passes by the
+miss rate and tests whether the answer appears in the retrieved text, separates such artifacts from genuine lucky
+passes. We release the code, per-question records and the check.
