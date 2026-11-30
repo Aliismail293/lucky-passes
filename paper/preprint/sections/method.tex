@@ -44,11 +44,11 @@ pilot's judge had accepted every wrong answer, which is why this step exists.
 
 \paragraph{Statistics and pre-registration.}
 Rates carry 95\% percentile bootstrap intervals over questions (1000 resamples) as pre-registered. Because the
-bootstrap collapses to $[0, 0]$ when nothing is observed, we report exact Clopper--Pearson intervals for rates near
-zero. Paired comparisons on the same questions use a paired bootstrap of the difference and an exact McNemar test,
+bootstrap collapses to $[0, 0]$ when nothing is observed, we report exact Clopper--Pearson intervals for every lucky-pass and memory-lucky rate and every conditional
+rate. Paired comparisons on the same questions use a paired bootstrap of the difference and an exact McNemar test,
 Holm-adjusted over all 60 tests. Before the full run we fixed four hypotheses: \textbf{H1}, the lucky-pass rate is
 high on public data and near zero on the invented corpus; \textbf{H2}, it rises as retrieval weakens (smaller $k$,
 BM25); \textbf{H3}, larger models have more memory-lucky passes; \textbf{H4}, a dataset's closed-book accuracy
-predicts its lucky-pass rate. The answer-in-context rule, the boilerplate threshold, conditioning on misses, the
-exact intervals, the Holm family and the error categories in \S\ref{sec:results} were chosen after seeing the
+predicts its lucky-pass rate. The answer-in-context rule, the boilerplate threshold, the judge-free (contains-match
+only) rate, conditioning on misses, the exact intervals, the Holm families and the error categories in \S\ref{sec:results} were chosen after seeing the
 results and are exploratory.

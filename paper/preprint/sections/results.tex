@@ -17,65 +17,74 @@ $k = 5$, the lucky-pass rate is 0.0--1.3\% ($n = 150$ each). The highest cells a
 dense retrieval, qwen2.5:7b and llama3.1:8b; NQ with BM25, qwen2.5:7b). With hybrid retrieval every model scores
 0.0\% [0.0, 2.4] (Table~\ref{tab:main}).
 
-This is not evidence that small models need the evidence. Hybrid retrieval found at least one gold passage for
-99.3\% of HotpotQA and 97.3\% of NQ questions, leaving 1 and 4 questions where a lucky pass was possible at all.
-Pooling every model and retriever, the answer was still correct for 11.1\% [3.7, 24.1] of the 45 HotpotQA records
-and 7.0\% [1.9, 17.0] of the 57 NQ records with no gold retrieved. Under the secondary rule the opportunities are
-many: on HotpotQA, when one of the two gold paragraphs was missing, the answer was still correct 17.9--44.6\% of the
-time ($n$ = 54--92 per setting), and the secondary lucky-pass rate ranges from 6.7\% [2.7, 10.7] (llama3.2:3b,
-hybrid) to 24.7\% [18.0, 31.3] (qwen2.5:7b, BM25). This reproduces the effect reported by
-\citet{jonah2026controlled}, consistent with many HotpotQA questions being answerable from one paragraph
-\citep{min2019compositional}. Models do answer without full evidence; on these benchmarks the retriever simply
-leaves them few chances to do so without any.
+The main reason is that there were few chances. Hybrid retrieval found at least one gold passage for 99.3\% of
+HotpotQA and 97.3\% of NQ questions, leaving 1 and 4 questions where a lucky pass was possible, and none of those
+misses was answered correctly. Pooled over all three retrievers and models, which is mostly BM25, retrieval missed
+every gold passage for 13 HotpotQA and 15 NQ questions; at least one answer was correct for 3 of the 13
+(23.1\% [5.0, 53.8]) and 2 of the 15 (13.3\% [1.7, 40.5]). Moreover, 8 of the 9 public lucky passes had the gold
+answer in a retrieved non-gold passage. So on these benchmarks we find almost no correct answers without the
+evidence in context. Partial evidence is another matter: on HotpotQA, when one of the two gold paragraphs was
+missing, the answer was still correct 17.9--44.6\% of the time ($n$ = 54--92 per setting), and the secondary
+lucky-pass rate ranges from 6.7\% [2.7, 10.7] (llama3.2:3b, hybrid) to 24.7\% [18.0, 31.3] (qwen2.5:7b, BM25). This
+is consistent in direction with \citet{jonah2026controlled}, though lower, and with many HotpotQA questions being
+answerable from one paragraph \citep{min2019compositional}.
 
-\subsection{The calendar: mostly a gold-label artifact}
+\subsection{The calendar: mostly non-diagnostic questions and answers}
 On the UTM calendar, hybrid retrieval missed every gold passage for about a third of questions (52--53 of
-149--150), and 12.7--15.4\% of answers were lucky passes (Table~\ref{tab:main}). Reading these cases showed that
-most are not answers from outside the context. The calendar repeats field values across courses, so a question
-such as ``How is the course delivered?'' has an answer (``In Class'') present in many chunks, only one of which was
-labelled gold; and some generated questions name no course at all. Three post-hoc checks agree:
+149--150), and 12.7--15.4\% of answers were lucky passes (Table~\ref{tab:main}); with BM25 or dense retrieval,
+19.3--24.8\%. Reading these cases showed that most say little about memory or retrieval. The calendar repeats field
+values across courses, so the answer to ``How is the course delivered?'' (``In Class'') appears in many courses'
+entries, and some generated questions name no course at all. Such a question is answered correctly from almost
+any retrieved entry, or by guessing the commonest value. Three post-hoc checks:
 \begin{itemize}
 \setlength\itemsep{0pt}
 \item \textbf{Answer in context.} Counting a lucky pass only when no retrieved passage contains the gold answer as
   whole words, in the spirit of DPR's answer-string relevance \citep{karpukhin2020dpr}, leaves 2.7--6.0\% per
-  setting across all nine calendar settings (qwen2.5:7b, hybrid: 5.3\% [2.3, 10.2]).
+  setting across all nine calendar settings (qwen2.5:7b, hybrid: 5.3\% [2.3, 10.2]). This is a floor rather than a
+  corrected rate: a commonest-value guess that happens to appear in context is also removed.
 \item \textbf{Boilerplate answers.} 74 of the 150 questions have an answer that appears in at least 10 of the 125
-  chunks; they account for 234 of the 270 calendar lucky-pass records. Without them, the rate is 1.3--11.8\% per
-  setting ($n$ = 75--76). Because the threshold was chosen after seeing the data, we swept it from 2 to 20 chunks
-  (dropping 103 to 58 questions); the conclusion holds throughout.
-\item \textbf{Categorised sample.} Of 30 randomly sampled lucky passes (28 from the calendar), 11 had a question
-  naming no course, 11 had the answer in a retrieved non-gold chunk, 6 were judge errors on incomplete list
-  answers, 1 was plausibly memory and 1 a guess. These categories are the reading of Claude (the AI assistant used
-  in this project), not human labels.
+  chunks; they include 40 of the 57 questions with any lucky pass, and 234 of the 270 lucky-pass records. On the
+  remaining questions the rate is 1.3--11.8\% per setting ($n$ = 75--76). Because the threshold was chosen after
+  seeing the data, we swept it from 2 to 20 chunks (dropping 103 to 58 questions): pooled over the nine settings,
+  the remaining rate stays between 3.3\% and 6.4\%.
+\item \textbf{Categorised sample.} Of 30 randomly sampled lucky-pass records (25 questions, 28 records from the
+  calendar), 11 had a question naming no course and 11 had the answer string in a retrieved non-gold chunk,
+  usually another course's identical field value; together 73.3\% [54.1, 87.7]. Six were judge errors that accepted
+  incomplete answers, 1 was plausibly memory and 1 a guess. These categories are the reading of Claude (the AI
+  assistant used in this project), not human labels.
 \end{itemize}
-The artifact is not produced by the LLM judge: counting only contains-match decisions, the calendar lucky-pass rate
+The effect is not produced by the LLM judge: counting only contains-match decisions, the calendar lucky-pass rate
 is still 8.0--19.5\% per setting.
 
 \subsection{The four hypotheses}
 \textbf{H1 (high on public data, near zero on the invented corpus): not supported.} The public half failed
-(\S\ref{sec:public}). The invented half is vacuous: dense and hybrid retrieval never missed gold on it, so a lucky pass was
-impossible, and its 0.0\% [0.0, 7.4] ($n = 48$) does not test memory either way.
+(\S\ref{sec:public}). The invented half is vacuous: dense and hybrid retrieval never missed gold on it, so a lucky
+pass was impossible, and its 0.0\% [0.0, 7.4] ($n = 48$) does not test memory either way.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/ksweep/lucky_vs_k.pdf}
-\caption{Lucky-pass rate against $k$ (qwen2.5:7b, hybrid retrieval, bootstrap bands). Only the calendar, where the
-rate is mostly a labelling artifact, moves clearly.}
+\caption{Lucky-pass rate against $k$ (qwen2.5:7b, hybrid retrieval, bootstrap bands, which collapse to zero width
+where nothing is observed). Only the calendar moves clearly.}
 \label{fig:k}
 \end{figure}
 
-\textbf{H2 (rises as retrieval weakens): mixed, and mostly mechanical.} The direction is right everywhere, but the
-effect is clear only on the calendar (Figure~\ref{fig:k}). Going from $k = 5$ to $k = 1$ adds 12.0 points [6.7,
-18.0] there (Holm $p = 0.007$), against 1.3 [0.0, 3.3] on HotpotQA and 2.0 [0.0, 4.7] on NQ (McNemar $p = 0.5$ and
-$0.25$). BM25 against hybrid adds 9.3--10.7 points on the calendar, but after Holm correction only for llama3.2:3b
-($p = 0.008$; qwen2.5:7b $p = 0.07$). The rise is more misses, not more luck per miss: on the calendar, accuracy
-given no gold retrieved is flat across $k$ (46.1\%, 49.3\%, 43.4\% at $k = 1, 3, 5$; $n$ = 89, 71, 53).
+\textbf{H2 (rises as retrieval weakens): supported only on the calendar, and mostly mechanical.} No comparison went
+the other way, but only the calendar has enough misses to test (Figure~\ref{fig:k}). Going from $k = 5$ to $k = 1$
+adds 12.0 points [6.7, 18.0] there (Holm-adjusted $p = 0.007$); on HotpotQA and NQ the change is 2 and 3 discordant
+questions (unadjusted $p = 0.5$ and $0.25$), which can neither support nor rule out an effect. BM25 against hybrid
+adds 9.3--10.7 points on the calendar. Holm over all 60 McNemar tests leaves only llama3.2:3b significant
+($p = 0.008$; qwen2.5:7b $p = 0.07$). That family includes tests that cannot reject and duplicate tests, and was
+fixed after seeing the data; over the 27 remaining tests, the adjusted $p$ is 0.003 (llama3.2:3b), 0.029
+(qwen2.5:7b) and 0.052 (llama3.1:8b). The rise is more misses rather than more luck per miss: accuracy given no gold
+retrieved shows no detectable change across $k$ (46.1\%, 49.3\%, 43.4\% at $k = 1, 3, 5$; $n$ = 89, 71, 53), and
+the 89 misses at $k = 1$ times the $k = 5$ rate predict 38.6 lucky passes against 41 observed.
 
-\textbf{H3 (larger models have more memory-lucky passes): not testable here.} Memory-lucky passes never exceed
-4.0\% [1.3, 7.3] in any setting (calendar, qwen2.5:7b, BM25), and the same-family difference between llama3.1:8b
-and llama3.2:3b is $+0.0$ on HotpotQA and NQ and $+0.7$ [0.0, 2.0] on the calendar. The larger model does know
-more: its closed-book NQ accuracy is 42.7\% against 34.0\% (McNemar $p = 0.015$). That knowledge cannot surface as
-lucky passes while retrieval finds gold.
+\textbf{H3 (larger models have more memory-lucky passes): not testable here.} In the core grid memory-lucky passes
+never exceed 4.0\% [1.5, 8.5] (calendar, qwen2.5:7b, BM25). Between llama3.1:8b and llama3.2:3b with hybrid
+retrieval, they differ by no question on HotpotQA and NQ and by one on the calendar. The larger model does know
+more closed-book on NQ, 42.7\% against 34.0\% (unadjusted McNemar $p = 0.015$), but not detectably on HotpotQA
+($p = 0.58$). That knowledge cannot surface as lucky passes while retrieval finds gold.
 
 \textbf{H4 (closed-book accuracy predicts lucky passes): not testable here.} Across the 12 hybrid $k = 5$ cells,
 Spearman $\rho = -0.57$ (permutation $p = 0.06$), the opposite sign; 9 of the 12 cells are tied at zero and the sign
@@ -83,8 +92,9 @@ comes from the calendar alone. A further confound: qwen2.5:7b wrote the calendar
 closed-book on them, against 1.3--3.4\% for the llama models.
 
 \subsection{Judges}
-The LLM judges were more lenient than contains-match: they accepted 26.0\% of the answers that contains-match
-rejected, and rejected 3.1\% of a 25\% sample of the answers it accepted. On the selection items the two judge set-ups erred in
-opposite directions: the pair judging qwen2.5:7b falsely accepted 16.0\% [8.0, 25.3] of wrong answers ($n = 75$),
-while qwen2.5:7b judging the llama models falsely rejected 17.4\% [10.1, 26.1] of correct ones ($n = 69$).
-Comparisons between model families are therefore confounded with the judge, and we do not draw any.
+The LLM judges accepted more often than contains-match: they accepted 26.0\% of the answers that contains-match
+rejected (some of these are correct paraphrases), and rejected 3.1\% of a 25\% sample of the answers it accepted.
+On the selection items the two judge set-ups erred in opposite directions: the pair judging qwen2.5:7b falsely
+accepted 16.0\% [8.0, 25.3] of wrong answers ($n = 75$), while qwen2.5:7b judging the llama models falsely rejected
+17.4\% [10.1, 26.1] of correct ones ($n = 69$). Comparisons between model families are therefore confounded with the
+judge, and we do not draw any.

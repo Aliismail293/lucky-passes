@@ -52,7 +52,8 @@ def entry(key: str, page: dict) -> str:
     if "arxiv.org/abs/" in url:
         arxiv_id = url.rsplit("/", 1)[1]
         kind = "misc"
-        fields.update({"howpublished": f"arXiv:{arxiv_id}", "eprint": arxiv_id, "archivePrefix": "arXiv", "url": url})
+        # acl_natbib prints eprint as "Preprint, arXiv:ID"; a howpublished field would print the ID a second time.
+        fields.update({"eprint": arxiv_id, "archivePrefix": "arXiv", "url": url})
     else:
         venue = escape(page.get("venue", ""))
         kind = "inproceedings" if "Proceedings" in venue else "article"

@@ -18,7 +18,9 @@ limit what the study can say about H1, H3 and H4. A harder pool or forced misses
 \paragraph{Generated questions.}
 The calendar and invented questions were written by qwen2.5:7b, one of the models under test, which may favour it
 (18.0\% closed-book on the calendar against 1.3--3.4\% for the llama models); the verifier passed questions that
-name no course. The pre-registered pilot gate (closed-book accuracy on the invented corpus of at most 5\%) failed at
+name no course. The verifier's ``too lexical'' filter removed questions that share many words with their chunk,
+which handicaps BM25 on the generated sets only, so retriever comparisons there are not comparable with HotpotQA
+and NQ. The pre-registered pilot gate (closed-book accuracy on the invented corpus of at most 5\%) failed at
 10.4\% [2.1, 18.8] ($n = 48$), partly from judge errors and partly from plausible default guesses, and the author
 chose to proceed.
 

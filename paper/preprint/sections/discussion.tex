@@ -1,27 +1,31 @@
 \paragraph{What the public null means.}
 The lucky-pass rate factors into a miss rate and an accuracy given a miss. Our public benchmarks drove the first
 factor near zero: HotpotQA questions name one of their entities, and the NQ pool holds every gold passage among
-only 20000 random distractors. A practitioner's corpus, with many near-duplicate documents and vaguer questions, is
-likely to miss more often, and our accuracy-given-miss figures (7--11\% with no gold, up to 44.6\% with half the
-gold on HotpotQA) suggest that small models would then turn a noticeable share of those misses into correct-looking
-answers. The low rates therefore describe these benchmark set-ups, not small models in general.
+only 20000 random distractors. They also left the second factor unmeasured, since the few misses there were mostly
+answered with the answer string in context. Partial evidence was often enough (up to 44.6\% correct with one of two
+HotpotQA gold paragraphs missing). A practitioner's corpus, with near-duplicate documents and vaguer questions, will
+likely miss more often, so the low public rates describe these benchmark set-ups rather than small models in
+general; how often small models answer correctly with no evidence at all remains open.
 
-\paragraph{Gold labels decide the count.}
+\paragraph{The test set decides the count.}
 The calendar result is, in our view, the most useful finding for practitioners, although it was found after the
-run. Any test set built by generating one question per chunk inherits single-chunk gold labels. On documents with
-repeated structure (course entries, product pages, policy templates), many chunks contain the same answer string,
-and a lucky-pass count, or any retrieval metric computed from those labels, then mostly measures the labels. Two
-fixes follow: mark every chunk containing the answer as gold, and reject at generation time questions with
-boilerplate answers or no named subject. The same reasoning bears on the invented control: without forced misses
-it cannot show a lucky pass, so a control corpus must be paired with a retriever that sometimes fails or with the
-gold passage removed.
+run. A test set built by generating one question per chunk labels one chunk as gold. On documents with repeated
+structure (course entries, product pages, policy templates), many chunks share the same field values, and some
+generated questions omit the entity they are about. A lucky-pass count, or any retrieval metric computed from those
+labels, then mostly measures the test set. Two fixes follow: mark every chunk containing the answer as gold, and
+reject at generation time questions with widely shared answers or no named subject. The same reasoning bears on
+the invented control: without misses it cannot show a lucky pass, so a control corpus needs a retriever that
+sometimes fails or the gold passage removed.
 
 \paragraph{Checking one's own application.}
-The analysis reduces to four steps, all available in our released code:
+The analysis reduces to four steps, which our released scripts implement for the datasets here and which need only
+per-question logs of retrieved ids, gold ids and judged answers:
 (1)~\emph{bound it}: the lucky-pass rate cannot exceed the share of questions with no gold passage retrieved, so
-report that share first;
+report that share, and the accuracy on those questions, first;
 (2)~\emph{count} correct answers among those questions;
-(3)~\emph{check the gold labels}: for each lucky pass, test whether a retrieved non-gold passage contains the
-answer, and read the question for missing context;
-(4)~\emph{ask closed-book} for the lucky passes that remain: a correct closed-book answer points to memory, a wrong
-one to a guess from neighbouring passages.
+(3)~\emph{check the test set}: for each lucky pass, test whether a retrieved non-gold passage contains the answer
+(this works for short, extractive answers and needs no gold labels), check whether the answer is a value many
+documents share, read the question for missing context, and recheck the judge's verdict;
+(4)~\emph{ask closed-book} for the lucky passes that remain: a correct closed-book answer suggests memory or an easy
+guess (our models scored 6.2--10.4\% closed-book on the invented corpus, where memory is impossible), and a wrong
+one suggests the neighbouring passages supplied the answer.

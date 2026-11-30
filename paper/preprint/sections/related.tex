@@ -1,14 +1,14 @@
 \paragraph{Answers that do not need retrieval.}
 Several recent benchmarks are built so that memory cannot answer them: by swapping entities
 \citep{liu2026seedrg}, by using news or papers published after pre-training \citep{li2025okbench,lin2026hybridrag},
-or by filtering for questions frontier models fail closed-book \citep{do2026irb}. RetrievalQA
+or by generating questions that are hard for frontier models closed-book \citep{do2026irb}. RetrievalQA
 \citep{zhang2024retrievalqa} holds questions whose knowledge is absent from LLMs, the same idea as our invented
 corpus. These works build cleaner benchmarks; we instead measure the problem per question on an existing set-up.
 Per-question closed-book baselines have been used to study robustness to misleading context
 \citep{yigitsert2026reliability}, and \citet{astaraki2026iterative} label each correct answer by the condition it
 needed (no context, gold context, iterative RAG) for large hosted models. \citet{jonah2026controlled}, the closest
-work, condition accuracy on gold-evidence completeness; our secondary rule (\S\ref{sec:method}) measures the same
-quantity.
+work, condition accuracy on gold-evidence completeness; our accuracy given that not all gold paragraphs were
+retrieved is a comparable conditional quantity.
 
 \paragraph{Parametric and retrieved knowledge.}
 Models answer popular-entity questions well without retrieval \citep{mallen2023popqa}, their knowledge tracks how
